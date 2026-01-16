@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>نظام حجز الوجبات - مدرسة عائشة بنت طلحة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #4ECDC4;
+            --accent: #FFD93D;
+            --success: #6BCF7F;
+            --danger: #FF6B6B;
+            --dark: #2C3E50;
+            --light: #ECF0F1;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Mobile-optimized header */
+        .app-header {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 10px;
+        }
+
+        .school-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .school-subtitle {
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            background: var(--white);
+            padding: 10px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+        }
+
+        /* Content sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px 15px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        /* Meal cards */
+        .meals-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .meal-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s;
+            touch-action: manipulation;
+        }
+
+        .meal-card:active {
+            transform: scale(0.98);
+        }
+
+        .meal-image {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+        }
+
+        .meal-content {
+            padding: 15px;
+        }
+
+        .meal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .meal-description {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 12px;
+        }
+
+        .meal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .meal-price {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+
+        /* Form */
+        .form-section {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+        }
+
+        /* Success message */
+        .success-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #6BCF7F 0%, #55B96A 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+        }
+
+        .success-toast.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: var(--light);
+            font-weight: 700;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Footer */
+        .app-footer {
+            background: linear-gradient(135deg, #2C3E50 0%, #34495e 100%);
+            color: white;
+            padding: 25px 15px;
+            margin-top: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .footer-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 15px;
+        }
+
+        .footer-school {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .footer-subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .footer-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+            margin: 20px 0;
+        }
+
+        .developer-section {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .developer-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #4ECDC4;
+            margin-bottom: 10px;
+        }
+
+        .developer-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .developer-phone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.15);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .developer-phone a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            direction: ltr;
+        }
+
+        .footer-copyright {
+            font-size: 11px;
+            opacity: 0.7;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="app-header">
+        <div class="logo">🏫</div>
+        <div class="school-name">مدرسة عائشة بنت طلحة</div>
+        <div class="school-subtitle">نظام حجز وجبات الإفطار</div>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="success-toast" id="successToast">
+        ✓ تم بنجاح!
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('dashboard')">🏠 الرئيسية</button>
+        <button class="nav-tab" onclick="switchTab('booking')">📅 حجز</button>
+        <button class="nav-tab" onclick="switchTab('bookings')">📋 الحجوزات</button>
+        <button class="nav-tab" onclick="switchTab('students')">👥 الطلاب</button>
+        <button class="nav-tab" onclick="switchTab('reports')">📊 التقارير</button>
+    </div>
+
+    <!-- Dashboard Section -->
+    <section class="content-section active" id="dashboard">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎓</div>
+                <div class="stat-value" id="totalStudents">0</div>
+                <div class="stat-label">الطلاب</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🍽️</div>
+                <div class="stat-value" id="todayBookings">0</div>
+                <div class="stat-label">حجوزات اليوم</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💵</div>
+                <div class="stat-value" id="todayRevenue">0</div>
+                <div class="stat-label">الإيرادات (ريال)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value" id="pendingPayments">0</div>
+                <div class="stat-label">معلقة</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h3 style="font-size: 16px; margin-bottom: 15px;">آخر الحجوزات</h3>
+            <table id="recentBookingsTable">
+                <thead>
+                    <tr>
+                        <th>الطالب</th>
+                        <th>الوجبة</th>
+                        <th>السعر</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 20px; color: #7f8c8d;">لا توجد حجوزات</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section class="content-section" id="booking">
+        <div class="form-section">
+            <h3 style="font-size: 18px; margin-bottom: 15px;">حجز وجبة جديدة</h3>
+            <div class="form-group">
+                <label class="form-label">الطالب</label>
+                <select class="form-select" id="studentSelect">
+                    <option value="">-- اختر الطالب --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">التاريخ</label>
+                <input type="date" class="form-input" id="bookingDate">
+            </div>
+            <div class="form-group">
+                <label class="form-label">طريقة الدفع</label>
+                <select class="form-select" id="paymentMethod">
+                    <option value="prepaid">دفع مسبق</option>
+                    <option value="deferred">دفع آجل</option>
+                    <option value="cash">كاش</option>
+                </select>
+            </div>
+        </div>
+
+        <h3 style="font-size: 18px; margin-bottom: 15px; padding: 0 5px;">اختر الوجبة</h3>
+        <div class="meals-grid" id="mealsGrid"></div>
+    </section>
+
+    <!-- Bookings List Section -->
+    <section class="content-section" id="bookings">
+        <div class="table-container">
+            <h3 style="font-size: 18px; margin-bottom: 15px;">جميع الحجوزات</h3>
+            <table id="allBookingsTable">
+                <thead>
+                    <tr>
+                        <th>الطالب</th>
+                        <th>الوجبة</th>
+                        <th>التاريخ</th>
+                        <th>السعر</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Students Section -->
+    <section class="content-section" id="students">
+        <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 18px;">الطلاب</h3>
+            <button class="btn btn-primary" onclick="addStudentPrompt()">+ إضافة</button>
+        </div>
+        <div class="table-container">
+            <table id="studentsTable">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الصف</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Reports Section -->
+    <section class="content-section" id="reports">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="totalRevenue">0</div>
+                <div class="stat-label">إجمالي الإيرادات</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value" id="totalBookings">0</div>
+                <div class="stat-label">إجمالي الحجوزات</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h3 style="font-size: 16px; margin-bottom: 15px;">الوجبات الأكثر طلباً</h3>
+            <table id="popularMealsTable">
+                <thead>
+                    <tr>
+                        <th>الوجبة</th>
+                        <th>العدد</th>
+                        <th>الإيرادات</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-logo">🏫</div>
+        <div class="footer-school">مدرسة عائشة بنت طلحة</div>
+        <div class="footer-subtitle">للتعليم الأساسي</div>
+        
+        <div class="footer-divider"></div>
+        
+        <div class="developer-section">
+            <div class="developer-title">💻 تطوير وتصميم</div>
+            <div class="developer-name">الأغبري للحلول التقنية</div>
+            <div style="font-size: 12px; opacity: 0.8; margin-bottom: 10px;">حلول برمجية احترافية</div>
+            <div class="developer-phone">
+                <span>📱</span>
+                <a href="tel:+96896125812">+968 96125812</a>
+            </div>
+        </div>
+        
+        <div class="footer-copyright">
+            © 2026 مدرسة عائشة بنت طلحة - جميع الحقوق محفوظة
+        </div>
+        <div class="footer-copyright" style="margin-top: 5px;">
+            صُنع بـ ❤️ بواسطة الأغبري للحلول التقنية
+        </div>
+    </footer>
+
+    <script>
+        // Local Storage Data
+        const STORAGE_KEYS = {
+            STUDENTS: 'aisha_school_students',
+            BOOKINGS: 'aisha_school_bookings',
+            MEALS: 'aisha_school_meals'
+        };
+
+        // Initialize app
+        let students = [];
+        let bookings = [];
+        let meals = [
+            { id: 1, name: 'وجبة عادية', description: 'ساندويش + عصير + فواكه', price: 4, icon: '🥪', gradient: 'linear-gradient(135deg, #FF6B35 0%, #F7931E 100%)' },
+            { id: 2, name: 'وجبة صحية', description: 'سلطة + عصير طبيعي + خبز بني', price: 5, icon: '🥗', gradient: 'linear-gradient(135deg, #4ECDC4 0%, #44A3A3 100%)' },
+            { id: 3, name: 'وجبة نباتية', description: 'برجر نباتي + عصير + سلطة', price: 6, icon: '🥑', gradient: 'linear-gradient(135deg, #FFD93D 0%, #F6C90E 100%)' },
+            { id: 4, name: 'وجبة مميزة', description: 'وجبة كاملة + حلى + عصير + فواكه', price: 7, icon: '🍱', gradient: 'linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%)' }
+        ];
+
+        // Load data from localStorage
+        function loadData() {
+            const savedStudents = localStorage.getItem(STORAGE_KEYS.STUDENTS);
+            const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+            
+            if (savedStudents) students = JSON.parse(savedStudents);
+            if (savedBookings) bookings = JSON.parse(savedBookings);
+            
+            // Add sample data if empty
+            if (students.length === 0) {
+                students = [
+                    { id: 1, name: 'محمد أحمد', grade: 'الصف السادس' },
+                    { id: 2, name: 'فاطمة خالد', grade: 'الصف الخامس' },
+                    { id: 3, name: 'علي سعيد', grade: 'الصف الرابع' }
+                ];
+                saveData();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(students));
+            localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'booking') renderMeals();
+            if (tabName === 'bookings') renderAllBookings();
+            if (tabName === 'students') renderStudents();
+            if (tabName === 'reports') renderReports();
+        }
+
+        // Render meals
+        function renderMeals() {
+            const grid = document.getElementById('mealsGrid');
+            grid.innerHTML = meals.map(meal => `
+                <div class="meal-card" onclick="selectMeal(${meal.id})">
+                    <div class="meal-image" style="background: ${meal.gradient}">
+                        ${meal.icon}
+                    </div>
+                    <div class="meal-content">
+                        <div class="meal-title">${meal.name}</div>
+                        <div class="meal-description">${meal.description}</div>
+                        <div class="meal-footer">
+                            <div class="meal-price">${meal.price} <span style="font-size: 14px;">ريال</span></div>
+                            <button class="btn btn-primary">احجز</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            renderStudentSelect();
+            setTodayDate();
+        }
+
+        // Render student select
+        function renderStudentSelect() {
+            const select = document.getElementById('studentSelect');
+            select.innerHTML = '<option value="">-- اختر الطالب --</option>' + 
+                students.map(s => `<option value="${s.id}">${s.name} - ${s.grade}</option>`).join('');
+        }
+
+        // Set today's date
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookingDate').value = today;
+        }
+
+        // Select meal and book
+        function selectMeal(mealId) {
+            const studentId = parseInt(document.getElementById('studentSelect').value);
+            const date = document.getElementById('bookingDate').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            if (!studentId) {
+                alert('الرجاء اختيار الطالب');
+                return;
+            }
+            
+            if (!date) {
+                alert('الرجاء اختيار التاريخ');
+                return;
+            }
+            
+            const student = students.find(s => s.id === studentId);
+            const meal = meals.find(m => m.id === mealId);
+            
+            const booking = {
+                id: Date.now(),
+                studentId: studentId,
+                studentName: student.name,
+                mealId: mealId,
+                mealName: meal.name,
+                mealIcon: meal.icon,
+                price: meal.price,
+                date: date,
+                paymentMethod: paymentMethod,
+                status: paymentMethod === 'prepaid' ? 'paid' : 'pending',
+                createdAt: new Date().toISOString()
+            };
+            
+            bookings.push(booking);
+            saveData();
+            
+            showSuccess(`تم حجز ${meal.name} لـ ${student.name} بنجاح!`);
+            
+            setTimeout(() => {
+                switchTabByName('bookings');
+            }, 1500);
+        }
+
+        // Switch tab by name
+        function switchTabByName(tabName) {
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach((tab, index) => {
+                const tabNames = ['dashboard', 'booking', 'bookings', 'students', 'reports'];
+                if (tabNames[index] === tabName) {
+                    tab.click();
+                }
+            });
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const toast = document.getElementById('successToast');
+            toast.textContent = '✓ ' + message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayBookings = bookings.filter(b => b.date === today);
+            const todayRevenue = todayBookings.filter(b => b.status === 'paid').reduce((sum, b) => sum + b.price, 0);
+            const pending = bookings.filter(b => b.status === 'pending').length;
+            
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('todayBookings').textContent = todayBookings.length;
+            document.getElementById('todayRevenue').textContent = todayRevenue.toFixed(2);
+            document.getElementById('pendingPayments').textContent = pending;
+            
+            // Recent bookings
+            const recent = bookings.slice(-5).reverse();
+            const tbody = document.querySelector('#recentBookingsTable tbody');
+            
+            if (recent.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px; color: #7f8c8d;">لا توجد حجوزات</td></tr>';
+            } else {
+                tbody.innerHTML = recent.map(b => `
+                    <tr>
+                        <td>${b.studentName}</td>
+                        <td>${b.mealIcon} ${b.mealName}</td>
+                        <td>${b.price} ريال</td>
+                        <td><span class="status-badge status-${b.status === 'paid' ? 'paid' : 'pending'}">${b.status === 'paid' ? 'مدفوع' : 'معلق'}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Render all bookings
+        function renderAllBookings() {
+            const tbody = document.querySelector('#allBookingsTable tbody');
+            const sorted = [...bookings].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            if (sorted.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #7f8c8d;">لا توجد حجوزات</td></tr>';
+            } else {
+                tbody.innerHTML = sorted.map(b => `
+                    <tr>
+                        <td>${b.studentName}</td>
+                        <td>${b.mealIcon} ${b.mealName}</td>
+                        <td style="font-size: 11px;">${new Date(b.date).toLocaleDateString('ar-EG')}</td>
+                        <td>${b.price} ريال</td>
+                        <td><span class="status-badge status-${b.status === 'paid' ? 'paid' : 'pending'}">${b.status === 'paid' ? 'مدفوع' : 'معلق'}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Render students
+        function renderStudents() {
+            const tbody = document.querySelector('#studentsTable tbody');
+            
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 20px; color: #7f8c8d;">لا يوجد طلاب</td></tr>';
+            } else {
+                tbody.innerHTML = students.map(s => `
+                    <tr>
+                        <td>${s.name}</td>
+                        <td>${s.grade}</td>
+                        <td>
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="deleteStudent(${s.id})">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Add student
+        function addStudentPrompt() {
+            const name = prompt('اسم الطالب:');
+            if (!name) return;
+            
+            const grade = prompt('الصف الدراسي:');
+            if (!grade) return;
+            
+            const student = {
+                id: Date.now(),
+                name: name,
+                grade: grade
+            };
+            
+            students.push(student);
+            saveData();
+            renderStudents();
+            showSuccess('تم إضافة الطالب بنجاح!');
+        }
+
+        // Delete student
+        function deleteStudent(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا الطالب؟')) return;
+            
+            students = students.filter(s => s.id !== id);
+            saveData();
+            renderStudents();
+            showSuccess('تم حذف الطالب');
+        }
+
+        // Render reports
+        function renderReports() {
+            const totalRevenue = bookings.filter(b => b.status === 'paid').reduce((sum, b) => sum + b.price, 0);
+            document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2);
+            document.getElementById('totalBookings').textContent = bookings.length;
+            
+            // Popular meals
+            const mealStats = {};
+            bookings.forEach(b => {
+                if (!mealStats[b.mealName]) {
+                    mealStats[b.mealName] = { count: 0, revenue: 0, icon: b.mealIcon };
+                }
+                mealStats[b.mealName].count++;
+                if (b.status === 'paid') {
+                    mealStats[b.mealName].revenue += b.price;
+                }
+            });
+            
+            const tbody = document.querySelector('#popularMealsTable tbody');
+            const sorted = Object.entries(mealStats).sort((a, b) => b[1].count - a[1].count);
+            
+            if (sorted.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 20px; color: #7f8c8d;">لا توجد بيانات</td></tr>';
+            } else {
+                tbody.innerHTML = sorted.map(([name, data]) => `
+                    <tr>
+                        <td>${data.icon} ${name}</td>
+                        <td>${data.count}</td>
+                        <td>${data.revenue.toFixed(2)} ريال</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateDashboard();
+            renderMeals();
+            setTodayDate();
+        });
+    </script>
+</body>
+</html>
